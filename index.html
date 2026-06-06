@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Колесо баланса — Тренажер</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #fef9e8;
+            padding: 30px 20px 50px;
+            color: #2c2b28;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* верхняя инструкция (только первая) */
+        .top-instruction {
+            background: white;
+            border-radius: 28px;
+            padding: 20px 28px;
+            margin-bottom: 35px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+            border-left: 6px solid #603F8B;
+            font-weight: 500;
+            font-size: 1.05rem;
+            line-height: 1.45;
+            color: #2d2a2a;
+        }
+
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .wheel-container {
+            flex: 2;
+            min-width: 320px;
+            background: rgba(255,255,240,0.6);
+            border-radius: 48px;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            width: 100%;
+            max-width: 550px;
+            height: auto;
+            background: #fffcf4;
+            border-radius: 50%;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+        }
+
+        .sliders-panel {
+            flex: 1.2;
+            min-width: 260px;
+            background: white;
+            border-radius: 32px;
+            padding: 20px 20px 20px 24px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+            overflow-y: auto;
+            max-height: 580px;
+        }
+
+        .slider-item {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee6dc;
+            padding-bottom: 16px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #603F8B;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            -webkit-appearance: none;
+            background: #e2d9cf;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #5272FF;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+            border: 2px solid white;
+        }
+
+        .value-badge {
+            background: #B4FEE7;
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2c3e4e;
+        }
+
+        /* блоки инструкций под колесом */
+        .step-block {
+            background: white;
+            border-radius: 28px;
+            padding: 20px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            transition: all 0.1s ease;
+        }
+
+        .step-instruction {
+            font-weight: 600;
+            color: #603F8B;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            padding-left: 12px;
+            border-left: 3px solid #5272FF;
+        }
+
+        .step-textarea {
+            width: 100%;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95rem;
+            padding: 14px 18px;
+            border-radius: 24px;
+            border: 1px solid #ddd2c4;
+            background: #fffdf9;
+            resize: vertical;
+            margin-top: 6px;
+        }
+
+        .step-label {
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #4a4a48;
+        }
+
+        .iter-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0 25px;
+        }
+
+        .next-btn {
+            background-color: #603F8B;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 60px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .next-btn:hover {
+            background-color: #4a2d6b;
+            transform: scale(0.98);
+        }
+
+        .reset-btn {
+            background-color: transparent;
+            border: 1.5px solid #603F8B;
+            color: #603F8B;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #f0e7fa;
+        }
+
+        .download-btn {
+            background: #5272FF;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-right: 15px;
+        }
+
+        .download-btn:hover {
+            background: #3b58e0;
+        }
+
+        .flex-btns {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #8e8a84;
+        }
+
+        @media (max-width: 750px) {
+            body { padding: 20px 12px; }
+            .sliders-panel { max-height: 450px; }
+        }
+
+        .hidden-block {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- ВЕРХНЯЯ ИНСТРУКЦИЯ: только первая -->
+    <div id="topInstruction" class="top-instruction">
+        Для каждой сферы оцените текущую удовлетворённость по шкале от 1 до 10. Фиксируйте первое интуитивное число, не спорьте с собой и не ищите «правильных» ответов.
+    </div>
+
+    <div class="dashboard">
+        <div class="wheel-container">
+            <canvas id="wheelCanvas" width="550" height="550" style="width:100%; height:auto; max-width:550px; max-height:550px"></canvas>
+        </div>
+        <div class="sliders-panel" id="slidersPanel"></div>
+    </div>
+
+    <!-- Блоки для шагов 2,3,4 (под колесом) -->
+    <div id="stepsContainer"></div>
+
+    <div class="iter-actions">
+        <div class="flex-btns">
+            <button id="nextIterBtn" class="next-btn">Далее ➤</button>
+            <button id="resetBtn" class="reset-btn">Сбросить всё</button>
+        </div>
+        <button id="downloadWordBtn" class="download-btn">📄 Скачать отчет (Word)</button>
+    </div>
+    <footer>Колесо баланса — честная оценка, ясные шаги</footer>
+</div>
+
+<script>
+    // ===================== ДАННЫЕ СЕКТОРОВ =====================
+    const SECTORS = [
+        "Здоровье", "Деньги", "Отношения", "Карьера",
+        "Отдых/хобби", "Развитие", "Духовность", "Семья"
+    ];
+    
+    // Лаконичная палитра: нейтральные приглушенные оттенки
+    const SECTOR_BASE_COLORS = [
+        "#F5EDE0", "#EFE4D4", "#EAE0D0", "#E6DBCA",
+        "#F2E8DA", "#EDE2D2", "#E9DDCC", "#F0E6D8"
+    ];
+
+    const FILL_OPACITY = 0.72;
+    const FILL_COLOR = "#5272FF";
+
+    let currentStep = 1;          // 1,2,3,4 (шаги)
+    let ratings = new Array(8).fill(5);
+    
+    let answers = {
+        step2: "",
+        step3: "",
+        step4: ""
+    };
+
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const stepsContainer = document.getElementById('stepsContainer');
+    const nextBtn = document.getElementById('nextIterBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const downloadBtn = document.getElementById('downloadWordBtn');
+
+    // ========== ОТРИСОВКА КОЛЕСА ==========
+    function drawWheel() {
+        const w = canvas.width, h = canvas.height;
+        const centerX = w/2, centerY = h/2;
+        const radius = Math.min(w,h)*0.42;
+        const angleStep = (Math.PI * 2) / SECTORS.length;
+        
+        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        
+        for (let i = 0; i < SECTORS.length; i++) {
+            const start = i * angleStep;
+            const end = (i+1) * angleStep;
+            const rating = ratings[i];
+            const fillRadius = (rating / 10) * radius;
+            
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, start, end);
+            ctx.closePath();
+            ctx.fillStyle = SECTOR_BASE_COLORS[i % SECTOR_BASE_COLORS.length];
+            ctx.fill();
+            ctx.strokeStyle = "#d6c5ae";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            
+            if (fillRadius > 0.01) {
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, fillRadius, start, end);
+                ctx.closePath();
+                ctx.fillStyle = `rgba(82, 114, 255, ${FILL_OPACITY})`;
+                ctx.fill();
+            }
+            
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, start, end);
+            ctx.lineTo(centerX, centerY);
+            ctx.strokeStyle = "#cbbca4";
+            ctx.stroke();
+        }
+        
+        ctx.setLineDash([4,6]);
+        for (let r of [radius*0.3, radius*0.65, radius]) {
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, r, 0, Math.PI*2);
+            ctx.strokeStyle = "#cdbcab";
+            ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        
+        const fontSize = Math.max(11, Math.floor(radius * 0.11));
+        ctx.font = `500 ${fontSize}px 'Montserrat'`;
+        ctx.fillStyle = "#3a352e";
+        for (let i = 0; i < SECTORS.length; i++) {
+            const midAngle = i * angleStep + angleStep/2;
+            const textRadius = radius * 0.72;
+            const x = centerX + Math.cos(midAngle) * textRadius;
+            const y = centerY + Math.sin(midAngle) * textRadius;
+            let name = SECTORS[i];
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(midAngle + (midAngle > Math.PI/2 && midAngle < 3*Math.PI/2 ? Math.PI : 0));
+            ctx.fillStyle = "#2c2a26";
+            ctx.font = `500 ${fontSize}px 'Montserrat'`;
+            ctx.fillText(name, -ctx.measureText(name).width/2, 5);
+            ctx.restore();
+        }
+        
+        ctx.font = `bold 11px 'Montserrat'`;
+        ctx.fillStyle = "#7f6e5b";
+        ctx.fillText("0", centerX-10, centerY+8);
+        ctx.fillText("10", centerX + radius-18, centerY-10);
+        ctx.restore();
+    }
+
+    function buildSliders() {
+        const panel = document.getElementById('slidersPanel');
+        panel.innerHTML = '';
+        SECTORS.forEach((sector, idx) => {
+            const div = document.createElement('div');
+            div.className = 'slider-item';
+            div.innerHTML = `
+                <div class="slider-label">
+                    <span>${sector}</span>
+                    <span class="value-badge" id="val_${idx}">${ratings[idx]}</span>
+                </div>
+                <input type="range" min="0" max="10" step="1" value="${ratings[idx]}" data-idx="${idx}" class="sector-slider">
+            `;
+            panel.appendChild(div);
+        });
+        document.querySelectorAll('.sector-slider').forEach(slider => {
+            slider.addEventListener('input', (e) => {
+                const idx = parseInt(e.target.dataset.idx);
+                const val = parseInt(e.target.value);
+                ratings[idx] = val;
+                document.getElementById(`val_${idx}`).innerText = val;
+                drawWheel();
+            });
+        });
+    }
+
+    // Текст инструкций (2,3,4) без слова "итерация"
+    function getStepInstruction(step) {
+        if (step === 2) {
+            return "К каждой сфере добавьте пояснение: «Почему я поставил эту оценку? Что именно меня не устраивает или наоборот поддерживает?» Сформулируйте ответ одним–двумя предложениями, избегая общих слов вроде «всё плохо». Чем конкретнее формулировка, тем проще увидеть точку приложения силы.";
+        } else if (step === 3) {
+            return "Выберите только одну сферу для работы в ближайшую неделю. Критерий выбора простой: либо самая «болезненная» (минимальная оценка), либо та, где наименьшая цена входа и вы готовы действовать прямо сегодня. Один фокус повышает шансы на выполнение и снижает тревогу.";
+        } else {
+            return "Внутри выбранной сферы найдите и опишите микро зону контроля — действие, которое зависит от вас на 100% и занимает не более 3–5 минут. Сменить привычный маршрут, налить стакан воды после утреннего будильника, сделать один звонок — это примеры шагов, которые не требуют мотивационного чуда. Поставьте цель ежедневно выполнять это действие, всего на неделю. Запишите себе напоминание о своем обещании.";
+        }
+    }
+
+    function getPlaceholderForStep(step) {
+        if (step === 2) {
+            return "Пример: Здоровье — 6: часто пропускаю зарядку, чувствую усталость по вечерам. Деньги — 4: нет подушки безопасности, откладываю мало. Отношения — 7: с партнёром доверие, но мало времени вдвоём и т.д. Пишите конкретно.";
+        } else if (step === 3) {
+            return "Например: «Отдых/хобби — оценка 3, потому что совсем нет времени на себя. Буду выделять 15 минут в день на чтение/рисование» или «Здоровье: оценка 4, болит спина, начну делать 5-минутную зарядку».";
+        } else {
+            return "Опишите: Какое конкретное действие вы будете делать каждый день в течение недели? Пример: «Каждое утро после душа выпиваю стакан воды и делаю 3 глубоких вдоха. Поставлю напоминание в телефоне на 8:00». Или «Каждый вечер пишу одно достижение за день — 2 минуты».";
+        }
+    }
+
+    // Обновление видимости блоков 2,3,4 в зависимости от currentStep
+    function renderStepsBlocks() {
+        // всегда показываем шаги, начиная со 2, но с возможностью редактирования в зависимости от прогресса
+        // если шаг = 1 — скрываем все блоки (показываем только колесо и слайдеры)
+        // если шаг >=2 — показываем блок для шага 2 (и он доступен для редактирования)
+        // если шаг >=3 — показываем блок для шага 3, и т.д. До шага 4 включительно.
+        stepsContainer.innerHTML = '';
+        
+        if (currentStep >= 2) {
+            // блок для шага 2
+            const block2 = document.createElement('div');
+            block2.className = 'step-block';
+            block2.innerHTML = `
+                <div class="step-instruction">${getStepInstruction(2)}</div>
+                <div class="step-label">📝 Ваши пояснения по каждой сфере:</div>
+                <textarea id="step2Text" class="step-textarea" rows="4" placeholder="${getPlaceholderForStep(2).replace(/"/g, '&quot;')}">${escapeHtml(answers.step2)}</textarea>
+            `;
+            stepsContainer.appendChild(block2);
+            const ta2 = document.getElementById('step2Text');
+            if (ta2) {
+                ta2.addEventListener('input', (e) => { answers.step2 = e.target.value; });
+            }
+        }
+        
+        if (currentStep >= 3) {
+            const block3 = document.createElement('div');
+            block3.className = 'step-block';
+            block3.innerHTML = `
+                <div class="step-instruction">${getStepInstruction(3)}</div>
+                <div class="step-label">🎯 Какая сфера выбрана для работы на неделю? (напишите название и почему):</div>
+                <textarea id="step3Text" class="step-textarea" rows="4" placeholder="${getPlaceholderForStep(3).replace(/"/g, '&quot;')}">${escapeHtml(answers.step3)}</textarea>
+            `;
+            stepsContainer.appendChild(block3);
+            const ta3 = document.getElementById('step3Text');
+            if (ta3) {
+                ta3.addEventListener('input', (e) => { answers.step3 = e.target.value; });
+            }
+        }
+        
+        if (currentStep >= 4) {
+            const block4 = document.createElement('div');
+            block4.className = 'step-block';
+            block4.innerHTML = `
+                <div class="step-instruction">${getStepInstruction(4)}</div>
+                <div class="step-label">⚡ Микро-действие (ежедневно, 3–5 минут, на неделю) + напоминание:</div>
+                <textarea id="step4Text" class="step-textarea" rows="4" placeholder="${getPlaceholderForStep(4).replace(/"/g, '&quot;')}">${escapeHtml(answers.step4)}</textarea>
+            `;
+            stepsContainer.appendChild(block4);
+            const ta4 = document.getElementById('step4Text');
+            if (ta4) {
+                ta4.addEventListener('input', (e) => { answers.step4 = e.target.value; });
+            }
+        }
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // Переход на следующий этап
+    function nextStep() {
+        if (currentStep === 1) {
+            currentStep = 2;
+            renderStepsBlocks();
+            updateButtonText();
+            drawWheel();
+        } 
+        else if (currentStep === 2) {
+            // Сохраняем уже через event, дополнительно считываем для надежности
+            const textarea2 = document.getElementById('step2Text');
+            if (textarea2) answers.step2 = textarea2.value;
+            currentStep = 3;
+            renderStepsBlocks();
+            updateButtonText();
+            drawWheel();
+        } 
+        else if (currentStep === 3) {
+            const textarea3 = document.getElementById('step3Text');
+            if (textarea3) answers.step3 = textarea3.value;
+            currentStep = 4;
+            renderStepsBlocks();
+            updateButtonText();
+            drawWheel();
+        } 
+        else if (currentStep === 4) {
+            const textarea4 = document.getElementById('step4Text');
+            if (textarea4) answers.step4 = textarea4.value;
+            alert("✓ Все этапы пройдены! Вы можете скачать отчёт в формате Word. Оценки можно менять, они сохранятся в файле.");
+        }
+    }
+    
+    function updateButtonText() {
+        if (currentStep === 4) {
+            nextBtn.innerText = "Завершить работу";
+        } else {
+            nextBtn.innerText = "Далее ➤";
+        }
+    }
+    
+    function resetAll() {
+        ratings = new Array(8).fill(5);
+        answers = { step2: "", step3: "", step4: "" };
+        currentStep = 1;
+        buildSliders();
+        drawWheel();
+        renderStepsBlocks(); // очистит и не покажет блоки, т.к. currentStep=1
+        updateButtonText();
+        // также обновим topInstruction на всякий случай (она статична, менять не нужно)
+        const topInst = document.getElementById('topInstruction');
+        if (topInst) topInst.style.opacity = '1';
+    }
+    
+    // Генерация Word-отчета
+    function generateWordBlob() {
+        let sectorRatingsHtml = "";
+        SECTORS.forEach((s, idx) => {
+            sectorRatingsHtml += `
+                <tr style="border-bottom:1px solid #eee;">
+                    <td style="padding:8px; font-weight:500;">${s}</td>
+                    <td style="padding:8px;">${ratings[idx]} / 10</td>
+                </td>
+            `;
+        });
+        
+        const ratingsTable = `
+            <h3 style="color:#603F8B; font-family:Montserrat;">Оценки удовлетворённости</h3>
+            <table border="0" cellpadding="8" cellspacing="0" style="width:100%; border-collapse:collapse; background:white; border-radius:20px; font-family:Montserrat;">
+                <thead><tr style="background:#603F8B; color:white;"><th>Сфера</th><th>Оценка (0-10)</th></tr></thead>
+                <tbody>${sectorRatingsHtml}</tbody>
+            </table>
+        `;
+        
+        let step2Html = answers.step2 ? `<div style="margin-top:28px;"><h4 style="color:#5272FF;">📌 Пояснения к оценкам</h4><div style="background:#fef9e8; padding:18px; border-radius:24px;">${escapeHtml(answers.step2).replace(/\n/g,'<br>')}</div></div>` : `<div style="margin-top:28px;"><em>Пояснения не добавлены</em></div>`;
+        let step3Html = answers.step3 ? `<div style="margin-top:28px;"><h4 style="color:#5272FF;">🎯 Выбранная сфера для работы (ближайшая неделя)</h4><div style="background:#fef9e8; padding:18px; border-radius:24px;">${escapeHtml(answers.step3).replace(/\n/g,'<br>')}</div></div>` : ``;
+        let step4Html = answers.step4 ? `<div style="margin-top:28px;"><h4 style="color:#5272FF;">⚡ Микро-действие (ежедневно, 3–5 минут, на неделю)</h4><div style="background:#fef9e8; padding:18px; border-radius:24px;">${escapeHtml(answers.step4).replace(/\n/g,'<br>')}</div></div>` : ``;
+        
+        const fullHtml = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>Колесо баланса — полный отчёт</title>
+                <style>
+                    body { font-family: 'Montserrat', sans-serif; background: #fef9e8; padding: 30px; margin:0; color:#2c2b28; }
+                    .report-wrapper { max-width: 900px; margin:0 auto; background: white; border-radius: 36px; padding: 35px; box-shadow: 0 8px 20px rgba(0,0,0,0.05);}
+                    h1 { color:#603F8B; border-left: 5px solid #5272FF; padding-left: 20px; }
+                    hr { margin: 28px 0; border-color: #B4FEE7; }
+                    .footer-note { margin-top: 30px; font-size:0.8rem; color:#aaa; text-align:center; }
+                </style>
+            </head>
+            <body>
+            <div class="report-wrapper">
+                <h1>Колесо баланса — ваш отчёт</h1>
+                <p style="color:#603F8B;">Дата: ${new Date().toLocaleDateString()}</p>
+                ${ratingsTable}
+                <hr>
+                ${step2Html}
+                ${step3Html}
+                ${step4Html}
+                <div class="footer-note">Тренажёр «Колесо баланса» — оценка, осознание, микро-шаг</div>
+            </div>
+            </body>
+            </html>
+        `;
+        return new Blob([fullHtml], { type: "application/msword" });
+    }
+    
+    function downloadWord() {
+        const blob = generateWordBlob();
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = "Koleso_balansa_otchet.doc";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+    
+    // Инициализация
+    buildSliders();
+    drawWheel();
+    renderStepsBlocks();  // currentStep = 1 — блоки не появятся
+    updateButtonText();
+    
+    nextBtn.addEventListener('click', nextStep);
+    resetBtn.addEventListener('click', resetAll);
+    downloadBtn.addEventListener('click', downloadWord);
+    window.addEventListener('resize', () => drawWheel());
+</script>
+</body>
+</html>
